@@ -1,8 +1,9 @@
+import StructuredData from "@/components/StructuredData";
+import { publication, feed } from "@/lib/selection";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans, Bungee_Hairline, Passero_One, Winky_Rough } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
 import { HeaderNav } from "@/components/HeaderNav";
 
@@ -44,14 +45,15 @@ const passeroOne = Passero_One({
 
 const baseUrl = 'https://vishalraghav.dev';
 
+const overview = "Explore Vishal Raghav’s software projects, including MacDrop for local file transfer, CrossFlow for Mac and Android input sharing, and engineering notes on Hashnode.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
     default: "Vishal Raghav — Software Development Engineer & Systems Architect",
     template: "%s | Vishal Raghav",
   },
-  description:
-    "Software Development Engineer (SDE), Systems Architect, and AI Engineer specializing in high-throughput distributed systems, modern Next.js/React engineering, performance optimization, and agentic workflows.",
+  description: overview,
   applicationName: "Vishal Raghav Portfolio",
   authors: [{ name: "Vishal Raghav", url: baseUrl }],
   generator: "Next.js",
@@ -90,8 +92,7 @@ export const metadata: Metadata = {
     url: baseUrl,
     siteName: "Vishal Raghav — Systems Architecture & Engineering",
     title: "Vishal Raghav — Software Development Engineer & Systems Architect",
-    description:
-      "Software Development Engineer & Systems Architect. Specializing in high-throughput distributed architectures, Next.js web applications, and AI agentic systems.",
+    description: overview,
     images: [
       {
         url: "/img.jpeg",
@@ -107,8 +108,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Vishal Raghav — Software Development Engineer & Systems Architect",
-    description:
-      "Software Development Engineer & Systems Architect. Scalable platforms, performance engineering, and AI architectures.",
+    description: overview,
     creator: "@vishalRaghav666",
     images: ["/img.jpeg"],
   },
@@ -139,6 +139,7 @@ const jsonLd = {
       "description":
         "Software Development Engineer (SDE), Systems Architect, and AI Engineer specializing in distributed platforms, Next.js, and generative AI systems.",
       "sameAs": [
+        publication,
         "https://www.linkedin.com/in/vishal-raghav-dev/",
         "https://github.com/vishalraghav0290",
         "https://x.com/vishalRaghav666"
@@ -184,15 +185,6 @@ const jsonLd = {
         "@id": "https://vishalraghav.dev/#person"
       }
     },
-    {
-      "@type": "ProfilePage",
-      "@id": "https://vishalraghav.dev/#profilepage",
-      "url": "https://vishalraghav.dev",
-      "name": "Vishal Raghav — Engineering Portfolio",
-      "mainEntity": {
-        "@id": "https://vishalraghav.dev/#person"
-      }
-    }
   ]
 };
 
@@ -208,11 +200,9 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
           rel="stylesheet"
         />
-        <link rel="author" href="https://vishalraghav.dev/llms.txt" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <link rel="author" href={baseUrl} />
+        <link rel="alternate" type="application/rss+xml" title="Vishal Raghav on Hashnode" href={feed} />
+        <StructuredData data={jsonLd} />
       </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable} ${bungeeHairline.variable} ${passeroOne.variable} ${winkyRough.variable} bg-[#f8fafc] dark:bg-gray-600 text-[#0f172a] dark:text-white font-sans antialiased selection:bg-[#e11d48]/20 selection:text-[#e11d48] relative min-h-screen`}
@@ -278,7 +268,7 @@ export default function RootLayout({
                     <a className="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-mono text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-sm" href="https://x.com/vishalRaghav666" rel="noopener noreferrer" target="_blank">
                       <span>X / Twitter</span>
                     </a>
-                    <a className="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-mono text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-sm" href="https://hashnode.com" rel="noopener noreferrer" target="_blank">
+                    <a className="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-mono text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors shadow-sm" href={publication} rel="noopener noreferrer" target="_blank">
                       <span>Hashnode</span>
                     </a>
                   </div>

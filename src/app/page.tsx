@@ -1,76 +1,50 @@
 import Link from 'next/link';
 import ArchitectureNotes from '@/components/ArchitectureNotes';
 
+import { portfolio } from "@/lib/portfolio";
+import { repoURL } from "@/lib/projects";
+import { publication, site } from "@/lib/selection";
+import StructuredData from "@/components/StructuredData";
+import ProjectCard from "@/components/ProjectCard";
+
 export const instant = false;
 
 export default async function Home() {
-  let profile = null;
-  let repos = [];
-  let countrepo: any[] = [];
-  let featuredRepos: any[] = [];
-  let experimentRepos: any[] = [];
+  const { count, projects, articles, experiments } = await portfolio();
+  const notes = articles.map(({ title, link, publishedAt }) => ({
+    title, link, published: true,
+    date: new Date(publishedAt).toLocaleDateString("en-US", {
+      year: "numeric", month: "short", day: "2-digit", timeZone: "UTC",
+    }),
+  }));
 
-  try {
-    const profileRes = await fetch('https://api.github.com/users/vishalraghav0290', { next: { revalidate: 3600 } });
-    if (profileRes.ok) profile = await profileRes.json();
-
-    const reposRes = await fetch('https://api.github.com/users/vishalraghav0290/repos?sort=updated&per_page=6', { next: { revalidate: 3600 } });
-    if (reposRes.ok) repos = await reposRes.json();
-  } catch (error) {
-    console.error('Error fetching github data:', error);
-  }
-
-  try {
-    const myRepo = await fetch('https://api.github.com/users/vishalraghav0290/repos?per_page=100', { next: { revalidate: 600 } })
-    if (myRepo.ok) {
-      countrepo = await myRepo.json();
-      featuredRepos = countrepo.filter((repo: any) => repo.topics && repo.topics.includes('portfolio-featured'));
-      experimentRepos = countrepo.filter((repo: any) => repo.topics && repo.topics.includes('portfolio-experiment'));
-    }
-  } catch (error) {
-    console.error(error);
-  }
-
-  let hashnodeNotes: any[] = [];
-  try {
-    const rssRes = await fetch('https://vishalraghav.hashnode.dev/rss.xml', { next: { revalidate: 3600 } });
-    if (rssRes.ok) {
-      const text = await rssRes.text();
-      const items = text.split('<item>').slice(1);
-      hashnodeNotes = items.map(item => {
-        const titleMatch = item.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/);
-        const linkMatch = item.match(/<link>(.*?)<\/link>/);
-        const dateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/);
-        return {
-          title: titleMatch ? titleMatch[1] : '',
-          link: linkMatch ? linkMatch[1] : '',
-          date: dateMatch ? new Date(dateMatch[1]).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }) : '',
-          published: true
-        };
-      });
-    }
-  } catch (e) {
-    console.error('Error fetching hashnode data:', e);
-  }
-  console.log('repos', profile);
-  const architectureNotes = [
-    { title: "Decoupling WebSockets from React Server Components", date: "Oct 14, 2025", link: "#", published: false },
-    { title: "Memory Layout Optimization in WebGPU Uniform Buffers", date: "Nov 02, 2026", link: "#", published: false },
-    { title: "Benchmarking Bun vs Node.js for High-Throughput Microservices", date: "Dec 18, 2026", link: "#", published: false },
-    { title: "CRDT State Convergence without Aggressive Locks", date: "Jan 12, 2027", link: "#", published: false },
-    { title: "Zero-Bundle Static Shells for 40%+ Page Load Gains", date: "TBD", link: "#", published: false },
-    { title: "Eliminating Garbage Collection Pauses in Web Canvas", date: "Feb 05, 2027", link: "#", published: false },
+  const work = [
+    ...projects.map(({ name, url }) => ({ name, url })),
+    ...experiments.map(({ name }) => ({ name, url: repoURL(name) })),
   ];
-
-  if (hashnodeNotes.length > 0) {
-    architectureNotes[0] = hashnodeNotes[0];
-  }
-  if (hashnodeNotes.length > 1) {
-    architectureNotes[4] = hashnodeNotes[1];
-  }
+  const person = { "@id": site + "/#person" };
 
   return (
     <div className="w-full max-w-[1480px] mx-auto px-6 md:px-8 ">
+      <StructuredData data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ProfilePage", "@id": site + "/#profilepage", url: site,
+            name: "Vishal Raghav — Engineering Portfolio", mainEntity: person,
+            isPartOf: { "@id": site + "/#website" },
+            mentions: articles.map(({ title, link, publishedAt }) => ({
+              "@type": "BlogPosting", headline: title, url: link, datePublished: publishedAt, author: person,
+            })),
+          },
+          {
+            "@type": "ItemList", name: "Selected projects and experiments",
+            itemListElement: work.map(({ name, url }, i) => ({
+              "@type": "ListItem", position: i + 1, name, url,
+            })),
+          },
+        ],
+      }} />
       {/* HERO SECTION */}
       <section className="pt-6 pb-10 lg:pb-20 border-b border-slate-200/90 dark:border-slate-800">
         <div className="flex flex-col-reverse lg:flex-row gap-12 lg:gap-16 items-start justify-between">
@@ -110,7 +84,7 @@ export default async function Home() {
             <div className="flex flex-wrap items-center gap-2.5 pt-8">
               <a className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-slate-800 dark:text-slate-200 font-mono text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow" href="https://github.com/vishalraghav0290" rel="noopener noreferrer" target="_blank">
                 <span>GitHub</span>
-                <span className="text-slate-500 dark:text-slate-400 font-normal">({countrepo ? countrepo.length : 0} repos)</span>
+                <span className="text-slate-500 dark:text-slate-400 font-normal">({count} repos)</span>
               </a>
               <a className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-slate-800 dark:text-slate-200 font-mono text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow" href="https://www.linkedin.com/in/vishal-raghav-dev/" rel="noopener noreferrer" target="_blank">
                 <span>LinkedIn</span>
@@ -120,7 +94,7 @@ export default async function Home() {
                 <span>X / Twitter</span>
                 <span className="text-slate-500 dark:text-slate-400 font-normal">(@vishalRaghav666)</span>
               </a>
-              <a className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-slate-800 dark:text-slate-200 font-mono text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow" href="https://hashnode.com" rel="noopener noreferrer" target="_blank">
+              <a className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-slate-800 dark:text-slate-200 font-mono text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow" href={publication} rel="noopener noreferrer" target="_blank">
                 <span>Hashnode</span>
                 <span className="text-slate-500 dark:text-slate-400 font-normal">(notes)</span>
               </a>
@@ -175,7 +149,7 @@ export default async function Home() {
                 <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">06</span>
               </div>
               <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">GenAI &amp; Python</h3>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Implementations of RAG , LLM's and Genrative Architecture.</p>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Implementations of RAG , LLM&apos;s and Genrative Architecture.</p>
             </div>
             <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="https://github.com/vishalraghav0290" target="_blank" rel="noopener noreferrer">
               View work <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -186,7 +160,7 @@ export default async function Home() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase font-semibold">OPEN SOURCE</span>
-                <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">27</span>
+                <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">{count}</span>
               </div>
               <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Projects</h3>
               <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Production repos, spatial architecture tools, and 3D web applications.</p>
@@ -276,127 +250,11 @@ export default async function Home() {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white tracking-tight">Featured Production Work</h2>
           </div>
           <a className="font-mono text-xs text-[#e11d48] hover:underline inline-flex items-center gap-1 font-semibold" href="https://github.com/vishalraghav0290?tab=repositories" rel="noopener noreferrer" target="_blank">
-            View all {countrepo ? countrepo.length : 0} on GitHub ↗
+            View all {count} on GitHub ↗
           </a>
         </div>
         <div className="space-y-6">
-          {/* NexBoard */}
-          {/* FlyingAero */}
-          <div className="p-6 md:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_-8px_rgba(15,23,42,0.08)] transition-all duration-200">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
-              <div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h3 className="text-xl font-bold text-slate-950 dark:text-white">FlyingAero</h3>
-                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">// Real-Time Flight Vector Graphics &amp; Geospatial Tracking</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">TypeScript</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">MapLibre GL</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">deck.gl</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">OpenSky API</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-xs font-mono flex-shrink-0">
-                <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href="https://areotrack.vishalraghav.dev/" rel="noopener noreferrer" target="_blank">
-                  Live Demo <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </a>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href="https://github.com/vishalraghav0290/FlyingAero" rel="noopener noreferrer" target="_blank">
-                  Code <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </a>
-              </div>
-            </div>
-            <ul className="space-y-2.5 text-slate-600 dark:text-slate-400 text-[14px] leading-relaxed">
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Geospatial High-Performance Visualization:</strong>Implementation of MapLibre GL integration with deck.gl library for smooth visualization of flight paths in real time.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Data Failovers:</strong> Created failover mechanism between OpenSky and ADS-B community sources (adsb.lol, adsb.fi) for avoiding IP blocks by cloud providers.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Spatial Caching:</strong> A grid cache at 250 NM range was made to reduce API load and avoid rate limits.</span>
-              </li>
-            </ul>
-          </div>
-          <div className="p-6 md:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_-8px_rgba(15,23,42,0.08)] transition-all duration-200">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
-              <div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h3 className="text-xl font-bold text-slate-950 dark:text-white">NexBoard</h3>
-                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">// Real-Time Collaborative Spatial Architecture</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">TypeScript</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">Next.js RSC</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">WebSockets</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">CRDTs</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">Canvas Engine</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-xs font-mono flex-shrink-0">
-                <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href="https://nexboard.vishalraghav.dev/">
-                  Live Demo <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </a>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href="https://github.com/vishalraghav0290" rel="noopener noreferrer" target="_blank">
-                  Code <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </a>
-              </div>
-            </div>
-            <ul className="space-y-2.5 text-slate-600 dark:text-slate-400 text-[14px] leading-relaxed">
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Decoupled Architecture:</strong> Separated stateful WebSocket connections from stateless Next.js React Server Components (RSC), ensuring optimal initial load via zero-bundle static shells while maintaining sub-millisecond real-time DOM hydration.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Distributed State Management:</strong> Implemented custom Conflict-Free Replicated Data Types (CRDTs) to handle concurrent mutations across client nodes without aggressive database locks.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Graphics Optimization:</strong> Optimized canvas loops to minimize CPU main-thread blocking by batching draw calls and zero-copy memory serialization.</span>
-              </li>
-            </ul>
-          </div>
-          {/* Velocity */}
-          <div className="p-6 md:p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_-8px_rgba(15,23,42,0.08)] transition-all duration-200" id="graphics">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
-              <div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h3 className="text-xl font-bold text-slate-950 dark:text-white">Velocity</h3>
-                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">// Interactive 3D Footwear Experience &amp; Render Engine</span>                </div>
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">React 18</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">Three.js</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">React Three Fiber</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">Drei</span>
-                  <span className="font-mono text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded text-slate-700 dark:text-slate-300">GLTF / PBR</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-xs font-mono flex-shrink-0">
-                <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href="https://velocity.vishalraghav.dev/">
-                  Live Demo <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </a>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href="https://github.com/vishalraghav0290/velocity" rel="noopener noreferrer" target="_blank">
-                  Code <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </a>
-              </div>
-            </div>
-            <ul className="space-y-2.5 text-slate-600 dark:text-slate-400 text-[14px] leading-relaxed">
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Shader Passes &amp; Studio Lighting:</strong> Multi-threaded 3D shoe rendering with dynamic environment maps, ambient occlusion passes, and physically based rendering (PBR).</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-                <span><strong className="text-slate-900 dark:text-white font-semibold">Texture Atlas &amp; Draw Calls:</strong> Dramatically compressed geometry buffers for zero hitching and steady 60 FPS performance on resource-constrained mobile GPUs.</span>
-              </li>
-            </ul>
-          </div>
+          {projects.map(project => <ProjectCard key={project.url} project={project} />)}
         </div>
       </section>
 
@@ -407,17 +265,10 @@ export default async function Home() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-xl font-bold text-slate-950 dark:text-white tracking-tight">Architecture Notes & Engineering Insights</h3>
-              <a className="font-mono text-xs text-[#e11d48] hover:underline font-semibold" href="https://vishalraghav.hashnode.dev" rel="noopener noreferrer" target="_blank">All notes ↗</a>
+              <a className="font-mono text-xs text-[#e11d48] hover:underline font-semibold" href={publication} rel="noopener noreferrer" target="_blank">All notes ↗</a>
             </div>
             <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-6">Concise engineering maxims, benchmarks, and mental models.</p>
-            <ArchitectureNotes
-              notes={[...architectureNotes].sort((a, b) => {
-                // Parse strings to timestamps. If it says "TBD", treat it as Infinity (far future)
-                const timeA = a.date === "TBD" ? Infinity : new Date(a.date).getTime();
-                const timeB = b.date === "TBD" ? Infinity : new Date(b.date).getTime();
-                return timeA - timeB; // ascending (oldest first)
-              })}
-            />
+            <ArchitectureNotes notes={notes} />
           </div>
           {/* Right: Pinned Repositories / Experiments */}
           <div>
@@ -427,12 +278,12 @@ export default async function Home() {
             </div>
             <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-6">Live repos built and maintained in the open ecosystem.</p>
             <div className="space-y-3 font-mono text-xs">
-              {(experimentRepos.length > 0 ? experimentRepos : repos).map((repo: any, i: number) => (
-                <div key={repo.id} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm transition-all flex items-center justify-between gap-3">
+              {experiments.map((repo, i) => (
+                <div key={repo.name} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm transition-all flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={i === 0 ? "text-amber-600 dark:text-amber-400 font-bold flex-shrink-0" : "text-slate-400 font-bold flex-shrink-0"}>★ {repo.stargazers_count > 9 ? repo.stargazers_count : `0${repo.stargazers_count}`}</span>
-                    <a className="text-slate-900 dark:text-slate-100 font-semibold hover:text-[#e11d48] dark:hover:text-[#e11d48] hover:underline flex-shrink-0 whitespace-nowrap" href={repo.html_url} rel="noopener noreferrer" target="_blank">{repo.name}</a>
-                    {repo.description && <span className="text-slate-500 dark:text-slate-400 hidden sm:inline text-[11px] truncate">// {repo.description}</span>}
+                    <span className={i === 0 ? "text-amber-600 dark:text-amber-400 font-bold flex-shrink-0" : "text-slate-400 font-bold flex-shrink-0"}>★ {repo.stars > 9 ? repo.stars : `0${repo.stars}`}</span>
+                    <a className="text-slate-900 dark:text-slate-100 font-semibold hover:text-[#e11d48] dark:hover:text-[#e11d48] hover:underline flex-shrink-0 whitespace-nowrap" href={repoURL(repo.name)} rel="noopener noreferrer" target="_blank">{repo.name}</a>
+                    {repo.description && <span className="text-slate-500 dark:text-slate-400 hidden sm:inline text-[11px] truncate">{"// "}{repo.description}</span>}
                   </div>
                   {repo.language && <span className="text-slate-600 dark:text-slate-400 text-[10px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded flex-shrink-0">{repo.language}</span>}
                 </div>

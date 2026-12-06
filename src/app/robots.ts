@@ -9,6 +9,10 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: [
+          'OAI-SearchBot',
+          'Googlebot',
+          'bingbot',
+          'Claude-SearchBot',
           'GPTBot',
           'ChatGPT-User',
           'ClaudeBot',
