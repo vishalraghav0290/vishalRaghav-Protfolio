@@ -26,3 +26,10 @@
 
 ## Full Context & Complete Technical Dossier
 - [Full LLM Knowledge Dossier](https://vishalraghav.dev/llms-full.txt): Comprehensive, complete technical context and documentation for AI ingestion.
+
+## Mac and Android projects by Vishal Raghav
+
+- [MacDrop](https://vishalraghav.dev/projects/macdrop) transfers files up to 10 GiB over local Wi-Fi with recipient approval and integrity verification. It uses a separate protocol from Apple AirDrop.
+- [CrossFlow](https://vishalraghav.dev/projects/crossflow) shares a Mac keyboard and mouse with an Android phone over authorized USB while the phone displays its own apps.
+- [Selected GitHub projects](https://vishalraghav.dev/#projects) and [recent technical writing](https://vishalraghav.dev/#notes) are refreshed from public sources.
+- [Hashnode publication](https://vishalraghav.hashnode.dev) and [article feed](https://vishalraghav.hashnode.dev/rss.xml).
