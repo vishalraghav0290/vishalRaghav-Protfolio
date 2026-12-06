@@ -1,0 +1,125 @@
+{
+  "github": {
+    "count": 26,
+    "repos": [
+      {
+        "name": "FlyingAero",
+        "description": "UI Geospatial: Flight vector graphics are drawn using MapLibre GL and deck.gl. Data Failovers: Fallbacks were automated between the two APIs of OpenSky and ADS-B to bypass IP limit. Spatial Caching: A grid cache at 250 NM range was made to reduce API load and avoid rate limits.",
+        "demo": "https://areotrack.vishalraghav.dev/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment",
+          "portfolio-featured"
+        ],
+        "stars": 1,
+        "forks": 0,
+        "pushed": "2026-10-15T16:00:44Z"
+      },
+      {
+        "name": "NexBoard",
+        "description": "It is 2D canvas where we can draw shape and skecth out any thing , example : exaclidraw , tldraw",
+        "demo": "https://nexboard.vishalraghav.dev/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment",
+          "portfolio-featured"
+        ],
+        "stars": 1,
+        "forks": 0,
+        "pushed": "2026-09-03T17:29:53Z"
+      },
+      {
+        "name": "velocity",
+        "description": "3d commerial site for shoe selling",
+        "demo": "https://velocity.vishalraghav.dev/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment",
+          "portfolio-featured"
+        ],
+        "stars": 1,
+        "forks": 0,
+        "pushed": "2025-12-06T10:36:54Z"
+      },
+      {
+        "name": "x-feed-filter",
+        "description": "X Feed Filter: a browser extension that filters your X (Twitter) For You feed down to posts matching your keywords. Ships with an aviation preset. Runs on-device.",
+        "language": "TypeScript",
+        "topics": [
+          "avgeek",
+          "aviation",
+          "browser-extension",
+          "chrome-extension",
+          "content-filter",
+          "edge-extension",
+          "feed-filter",
+          "keyword-filter",
+          "manifest-v3",
+          "portfolio-experiment",
+          "privacy",
+          "timeline-filter",
+          "twitter",
+          "twitter-extension",
+          "typescript",
+          "x"
+        ],
+        "stars": 3,
+        "forks": 0,
+        "pushed": "2026-11-07T13:03:29Z"
+      },
+      {
+        "name": "ProductivityRecoder",
+        "description": "Records ur producitvity in our app",
+        "demo": "https://productivity-recoder.vercel.app/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment"
+        ],
+        "stars": 1,
+        "forks": 0,
+        "pushed": "2026-04-29T21:33:45Z"
+      },
+      {
+        "name": "elegant_gasp_smoother",
+        "description": "Understanding Gsap animations !",
+        "demo": "https://elegant-gasp-smoother.vercel.app/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment"
+        ],
+        "stars": 0,
+        "forks": 0,
+        "pushed": "2025-11-17T19:56:21Z"
+      },
+      {
+        "name": "funky-web",
+        "description": "Animation project",
+        "demo": "https://funky.vishalraghav.dev/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment"
+        ],
+        "stars": 0,
+        "forks": 0,
+        "pushed": "2025-11-17T19:45:05Z"
+      }
+    ]
+  },
+  "articles": [
+    {
+      "title": "Python Multithreading vs Multiprocessing",
+      "link": "https://vishalraghav.hashnode.dev/python-multithreading-vs-multiprocessing",
+      "publishedAt": "2026-10-26T05:00:00.000Z"
+    },
+    {
+      "title": "Decoupling WebSockets from React Server Components",
+      "link": "https://vishalraghav.hashnode.dev/decoupling-websockets-from-react-server-components",
+      "publishedAt": "2026-10-10T16:13:40.000Z"
+    },
+    {
+      "title": "Beyond map(): Relearning JavaScript Loops",
+      "link": "https://vishalraghav.hashnode.dev/beyond-map-relearning-javascript-loops",
+      "publishedAt": "2026-07-29T18:58:14.000Z"
+    }
+  ]
+}
