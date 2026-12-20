@@ -6,7 +6,7 @@ export default function ProjectCard({ project }: { project: Project }) {
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h3 className="text-xl font-bold text-slate-950 dark:text-white">{project.name}</h3>
+            <h3 className="text-xl font-bold text-slate-950 dark:text-white [overflow-wrap:anywhere]">{project.name}</h3>
             <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{"// "}{project.summary}</span>
           </div>
           <div className="flex flex-wrap gap-1.5 mt-3">
@@ -15,15 +15,15 @@ export default function ProjectCard({ project }: { project: Project }) {
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-4 text-xs font-mono flex-shrink-0">
+        <div className="flex items-center flex-wrap gap-3 text-xs font-mono">
           {project.demo && <>
           <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href={project.demo} rel="noopener noreferrer" target="_blank">
-            Live Demo <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
+            Live Demo <span aria-hidden="true">↗︎</span>
           </a>
             <span className="text-slate-300 dark:text-slate-700">•</span>
           </>}
           <a className="text-slate-900 dark:text-slate-100 hover:text-[#e11d48] dark:hover:text-[#e11d48] transition-colors inline-flex items-center gap-1 font-semibold" href={project.url} rel="noopener noreferrer" target="_blank">
-            {project.code ? "Code" : "Project details"} <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
+            {project.code ? "Code" : "Project details"} <span aria-hidden="true">↗︎</span>
           </a>
         </div>
       </div>
@@ -31,7 +31,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         {project.points.map(([label, text], i) => (
         <li key={i} className="flex items-start gap-2.5">
           <span className="text-[#e11d48] font-bold mt-0.5">›</span>
-          <span><strong className="text-slate-900 dark:text-white font-semibold">{label}</strong> {text}</span>
+          <span><strong className="text-slate-900 dark:text-white font-semibold mr-1">{label}</strong> {text}</span>
         </li>
         ))}
       </ul>
