@@ -1,0 +1,134 @@
+@font-face {
+  font-family: "Resume Roman";
+  src: url("./fonts/resume-10-regular.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Resume Roman";
+  src: url("./fonts/resume-10-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Resume Roman";
+  src: url("./fonts/resume-10-italic.woff") format("woff");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Resume Headings";
+  src: url("./fonts/resume-12-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.resume-viewer {
+  max-width: 210mm;
+  width: calc(100% - 32px);
+  margin: 0 auto;
+}
+.resume-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  font: 600 13px/1.2 var(--font-inter), sans-serif;
+}
+.resume-actions a, .resume-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #253143;
+  cursor: pointer;
+}
+.resume-actions a {
+  margin-right: auto;
+  background: #be123c;
+  border-color: #be123c;
+  color: white;
+}
+.resume-actions :is(button,a):hover { filter: brightness(.92); }
+
+.resume-sheet {
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+  padding: 27pt 30.96pt 29pt;
+  min-height: 297mm;
+  font: 9.96pt/11.47pt "Resume Roman", "Times New Roman", serif;
+  text-align: justify;
+  font-variant-ligatures: none;
+  box-shadow: 0 3px 24px #0f172a14, 0 0 0 1px #94a3b840;
+}
+.resume-sheet header {
+  text-align: center;
+  line-height: 13.45pt;
+  margin-bottom: 7pt;
+}
+.resume-sheet header span { margin-inline: 3pt; }
+.resume-sheet a { color: inherit; font-weight: 400; }
+.resume-sheet a:hover, .resume-sheet a:focus-visible { text-decoration: underline; }
+.resume-sheet h1, .resume-sheet h2 {
+  font: 700 11.96pt/14pt "Resume Headings", "Times New Roman", serif;
+}
+.resume-sheet h1 { font-size: 17.2pt; line-height: 19pt; }
+.resume-sheet h2 {
+  border-bottom: 0.5pt solid #363636;
+  margin-top: 2.6pt;
+  text-align: left;
+}
+.resume-sheet h3, .resume-role, .resume-school > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6pt;
+  text-align: left;
+}
+.resume-sheet h3, .resume-sheet strong { font-weight: bold; }
+.resume-sheet p strong { margin-right: 0.23em; }
+.resume-sheet ul {
+  list-style: disc outside;
+  padding-left: 10.4pt;
+  margin-top: 2.7pt;
+}
+.resume-entry + .resume-entry { margin-top: 1.7pt; }
+.resume-project ul { margin-top: 10.5pt; }
+.resume-school + .resume-school { margin-top: 4pt; }
+.resume-entry, .resume-project, .resume-school { break-inside: avoid; }
+
+@media screen and (max-width: 830px) {
+  .resume-sheet { min-height: auto; font-size: 15px; line-height: 1.38; padding: 24px; text-align: left; }
+  .resume-sheet h2 { margin: 15px 0 6px; font-size: 18px; line-height: 1.4; }
+  .resume-sheet header { line-height: 1.45; font-size: 14px; }
+  .resume-sheet header p { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 10px; }
+  .resume-sheet header span { display: none; }
+  .resume-sheet p + p { margin-top: 5px; }
+  .resume-sheet li + li { margin-top: 4px; }
+  .resume-sheet ul { padding-left: 16px; }
+  .resume-entry + .resume-entry, .resume-project + .resume-project, .resume-school + .resume-school { margin-top: 12px; }
+  .resume-project ul { margin-top: 4px; }
+  .resume-project a { text-decoration: underline; text-underline-offset: 3px; }
+  .resume-school > div { flex-wrap: wrap; gap: 2px 12px; }
+}
+@media screen and (max-width: 520px) {
+  .resume-viewer { width: calc(100% - 16px); }
+  .resume-actions { gap: 5px; font-size: 12px; }
+  .resume-actions a, .resume-actions button { padding: 10px; }
+  .resume-sheet { padding: 20px 15px; }
+  .resume-sheet header, .resume-sheet h3 > span:last-child, .resume-role, .resume-school div > span { font-size: 13px; }
+  .resume-sheet header a { overflow-wrap: anywhere; }
+  .resume-sheet h3 { flex-wrap: wrap; gap: 2px 8px; }
+}
+
+@page resume { size: A4; margin: 0; }
+@media print {
+  body:has(.resume-viewer) { background: white; }
+  body:has(.resume-viewer) > :not(main), .resume-actions { display: none !important; }
+  main:has(.resume-viewer) { margin: 0; padding: 0; }
+  .resume-viewer, .resume-sheet { width: 100%; max-width: none; min-height: 0; box-shadow: none; page: resume; }
+}
