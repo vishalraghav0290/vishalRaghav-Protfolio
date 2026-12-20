@@ -1,23 +1,22 @@
 {
   "github": {
-    "count": 26,
+    "count": 27,
     "repos": [
       {
-        "name": "FlyingAero",
-        "description": "UI Geospatial: Flight vector graphics are drawn using MapLibre GL and deck.gl. Data Failovers: Fallbacks were automated between the two APIs of OpenSky and ADS-B to bypass IP limit. Spatial Caching: A grid cache at 250 NM range was made to reduce API load and avoid rate limits.",
-        "demo": "https://areotrack.vishalraghav.dev/",
+        "name": "ProductivityRecoder",
+        "description": "Habit tracking with flexible weekly goals",
+        "demo": "https://habitweft.vishalraghav.dev/",
         "language": "TypeScript",
         "topics": [
-          "portfolio-experiment",
-          "portfolio-featured"
+          "portfolio-experiment"
         ],
         "stars": 1,
         "forks": 0,
-        "pushed": "2026-10-15T16:00:44Z"
+        "pushed": "2026-12-20T13:59:19Z"
       },
       {
         "name": "NexBoard",
-        "description": "It is 2D canvas where we can draw shape and skecth out any thing , example : exaclidraw , tldraw",
+        "description": "A whiteboard for sketches and flowcharts",
         "demo": "https://nexboard.vishalraghav.dev/",
         "language": "TypeScript",
         "topics": [
@@ -26,24 +25,20 @@
         ],
         "stars": 1,
         "forks": 0,
-        "pushed": "2026-09-03T17:29:53Z"
+        "pushed": "2026-12-07T16:02:58Z"
       },
       {
-        "name": "velocity",
-        "description": "3d commerial site for shoe selling",
-        "demo": "https://velocity.vishalraghav.dev/",
-        "language": "TypeScript",
-        "topics": [
-          "portfolio-experiment",
-          "portfolio-featured"
-        ],
-        "stars": 1,
+        "name": "MakeItHuman",
+        "description": "Editing tools for Word and PDF research papers",
+        "language": "Python",
+        "topics": [],
+        "stars": 0,
         "forks": 0,
-        "pushed": "2025-12-06T10:36:54Z"
+        "pushed": "2026-11-30T15:15:10Z"
       },
       {
         "name": "x-feed-filter",
-        "description": "X Feed Filter: a browser extension that filters your X (Twitter) For You feed down to posts matching your keywords. Ships with an aviation preset. Runs on-device.",
+        "description": "On-device keyword filters for the For You feed",
         "language": "TypeScript",
         "topics": [
           "avgeek",
@@ -68,16 +63,40 @@
         "pushed": "2026-11-07T13:03:29Z"
       },
       {
-        "name": "ProductivityRecoder",
-        "description": "Records ur producitvity in our app",
-        "demo": "https://productivity-recoder.vercel.app/",
+        "name": "FlyingAero",
+        "description": "Live flight tracking with altitude trails",
+        "demo": "https://areotrack.vishalraghav.dev/",
         "language": "TypeScript",
         "topics": [
-          "portfolio-experiment"
+          "portfolio-experiment",
+          "portfolio-featured"
         ],
         "stars": 1,
         "forks": 0,
-        "pushed": "2026-04-29T21:33:45Z"
+        "pushed": "2026-10-15T16:00:44Z"
+      },
+      {
+        "name": "velocity",
+        "description": "An interactive 3D footwear viewer",
+        "demo": "https://velocity.vishalraghav.dev/",
+        "language": "TypeScript",
+        "topics": [
+          "portfolio-experiment",
+          "portfolio-featured"
+        ],
+        "stars": 1,
+        "forks": 0,
+        "pushed": "2025-12-06T10:36:54Z"
+      },
+      {
+        "name": "animated-health-insights",
+        "description": "",
+        "demo": "https://animated-health-insights.vercel.app/",
+        "language": "TypeScript",
+        "topics": [],
+        "stars": 0,
+        "forks": 0,
+        "pushed": "2025-12-06T10:35:05Z"
       },
       {
         "name": "elegant_gasp_smoother",
@@ -102,6 +121,26 @@
         "stars": 0,
         "forks": 0,
         "pushed": "2025-11-17T19:45:05Z"
+      },
+      {
+        "name": "after-the-Corrida",
+        "description": "",
+        "demo": "https://after-the-corrida.vercel.app/",
+        "language": "JavaScript",
+        "topics": [],
+        "stars": 0,
+        "forks": 0,
+        "pushed": "2025-11-06T00:34:21Z"
+      },
+      {
+        "name": "gaming_site",
+        "description": "",
+        "demo": "https://gaming-site-pi.vercel.app/",
+        "language": "JavaScript",
+        "topics": [],
+        "stars": 0,
+        "forks": 0,
+        "pushed": "2025-11-05T23:00:12Z"
       }
     ]
   },

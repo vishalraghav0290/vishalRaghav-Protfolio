@@ -72,3 +72,45 @@ test("refuses malformed XML, DTDs, error pages and upstream failures", async () 
   await assert.rejects(fetchPublicRepos(async () => new Response("", {status: 429})));
   await assert.rejects(fetchPublicRepos(async () => Response.json({})));
 });
+
+test("the public snapshot and live data use product names without losing source URLs", async () => {
+  const { selectWork } = await import("../src/lib/projects.ts");
+  const { default: snapshot } = await import("../src/lib/public-snapshot.json", { with: { type: "json" } });
+  const { projects, experiments, recent } = selectWork(snapshot.github.repos);
+  assert.deepEqual(projects.map(p => p.name), ["AeroTrack", "MacDrop", "CrossFlow"]);
+  assert.deepEqual(experiments.map(p => p.name), ["Habitweft", "NexBoard", "MakeItHuman", "X Feed Filter", "Velocity"]);
+  assert.deepEqual(recent.map(p => p.name), ["Habitweft", "NexBoard"]);
+  assert.deepEqual([...projects, ...experiments].map(p => p.score), [10, 9, 9, 8, 8, 7, 6, 5]);
+  assert.equal(new Set([...projects, ...experiments].map(p => p.url)).size, 8);
+  assert.equal(experiments[0].demo, "https://habitweft.vishalraghav.dev/");
+  assert.ok(experiments[0].url.endsWith("/ProductivityRecoder"));
+  assert.ok(projects[0].code.endsWith("/FlyingAero"));
+  assert.ok(projects.slice(1).every(p => !p.code && p.url.includes("/projects/")));
+  const live = selectWork([readRepo(row("ProductivityRecoder", { description: null }))]);
+  assert.equal(live.recent[0].name, "Habitweft");
+  assert.equal(live.recent[0].demo, "https://habitweft.vishalraghav.dev/");
+  assert.equal(readRepo(row("ProductivityRecoder", { private: true })), undefined);
+  assert.equal(readRepo(row("ProductivityRecoder", { topics: ["portfolio-hidden"] })), undefined);
+  assert.deepEqual(selectWork([]).experiments, []);
+});
+
+test("engineering complexity outranks stars, recency breaks ties and new work can surface", () => {
+  const app = (name, score, pushed, stars = 0) => readRepo(row(name, {
+    topics: ["portfolio-experiment", "portfolio-complexity-" + score],
+    pushed_at: pushed, stargazers_count: stars,
+  }));
+  const repos = [app("popular", 2, "2026-11-01", 2000), app("first", 10, "2026-01-01"),
+    app("older", 9, "2026-02-01"), app("newer", 9, "2026-03-01"), app("fourth", 7, "2026-04-01"),
+    app("fifth", 6, "2026-05-01"), app("sixth", 5, "2026-06-01")];
+  const names = input => selectRepositories(input, []).experiments.map(p => p.name);
+  assert.deepEqual(names(repos), ["first", "newer", "older", "fourth", "fifth", "sixth"]);
+  const fresh = readRepo(row("new-release", { topics: ["portfolio-experiment"], pushed_at: "2026-12-01" }));
+  assert.deepEqual(names([...repos, fresh]), ["first", "newer", "older", "fourth", "fifth", "new-release"]);
+});
+
+test("the site exclusion survives new tags, later pushes and stale snapshots", () => {
+  const tags = ["portfolio-featured", "portfolio-complexity-10"];
+  assert.equal(readRepo(row("Still-In", { topics: tags })), undefined);
+  const stale = { ...readRepo(row("example")), name: "still-in", pushed: "2027-01-01", topics: tags };
+  assert.deepEqual(selectRepositories([stale], []), { featured: [], experiments: [] });
+});

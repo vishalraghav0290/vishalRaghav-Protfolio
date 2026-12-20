@@ -1,4 +1,5 @@
 import { SaxesParser } from "saxes";
+import { complexity, reviewOf } from "./reviews.ts";
 
 export const owner = "vishalraghav0290";
 export const publication = "https://vishalraghav.hashnode.dev";
@@ -70,6 +71,8 @@ function metric(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
 }
 
+const excludedNames = [owner, "vishalraghav-protfolio", "still-in"];
+
 // Only fields from GitHub's public owner endpoint are eligible for publication.
 export function readRepo(raw: unknown): Repository | undefined {
   if (!raw || typeof raw !== "object") return;
@@ -77,36 +80,55 @@ export function readRepo(raw: unknown): Repository | undefined {
   const name = clean(r.name);
   if (!/^[\w.-]+$/.test(name) || r.full_name !== owner + "/" + name ||
       r.private !== false || r.visibility !== "public" || r.fork || r.archived || r.disabled ||
-      r.is_template || !metric(r.size) || [owner, "vishalraghav-protfolio"].includes(name.toLowerCase())) return;
+      r.is_template || !metric(r.size) || excludedNames.includes(name.toLowerCase())) return;
   const topics = Array.isArray(r.topics) ? r.topics.map(clean).filter(Boolean) : [];
   if (topics.includes("portfolio-hidden")) return;
-  const description = clean(r.description);
-  const demo = https(clean(r.homepage))?.href;
+  const review = reviewOf(name);
+  const description = review?.summary ?? clean(r.description);
+  const demo = review?.demo ?? https(clean(r.homepage))?.href;
   const language = clean(r.language);
   const stars = metric(r.stargazers_count);
   const forks = metric(r.forks_count);
-  const tagged = topics.includes("portfolio-featured") || topics.includes("portfolio-experiment");
-  if (!tagged && (!language || /^(learn|tutorial|practice|test[-_]|demo[-_])/i.test(name) ||
+  const tagged = topics.includes("portfolio-featured") || topics.includes("portfolio-experiment") || topics.some(t => complexityTopic.test(t));
+  if (!review && !tagged && (!language || /^(learn|tutorial|practice|test[-_]|demo[-_])/i.test(name) ||
       (!demo && !stars && !forks && description.length < 40))) return;
   return { name, description, demo, language, topics, stars, forks, pushed: clean(r.pushed_at) };
 }
 
-function score(repo: Repository) {
-  return (repo.topics.includes("portfolio-featured") ? 30 : 0)
-    + (repo.topics.includes("portfolio-experiment") ? 4 : 0)
-    + (repo.demo ? 8 : 0) + (repo.description.length >= 40 ? 6 : 0)
-    + (repo.language ? 2 : 0) + Math.min(12, 3 * Math.log2(1 + repo.stars + repo.forks))
-    + Math.min(4, repo.topics.filter(t => !t.startsWith("portfolio-")).length);
+const complexityTopic = /^portfolio-complexity-([1-9]|10)$/;
+export function rating(repo: Repository) {
+  const topic = repo.topics.find(t => complexityTopic.test(t));
+  if (topic) return Number(topic.split("-").at(-1));
+  const review = reviewOf(repo.name);
+  return review && complexity(review.rating);
+}
+
+const isFeatured = (repo: Repository) => repo.topics.includes("portfolio-featured");
+function compare(a: Repository, b: Repository) {
+  return (rating(b) ?? 0) - (rating(a) ?? 0)
+    || b.pushed.localeCompare(a.pushed)
+    || Number(b.topics.includes("portfolio-experiment")) - Number(a.topics.includes("portfolio-experiment"))
+    || a.name.localeCompare(b.name);
 }
 
 export function selectRepositories(repos: Repository[], reserved: string[]) {
-  const excluded = new Set(reserved.map(name => name.toLowerCase()));
+  const excluded = new Set([...excludedNames, ...reserved.map(name => name.toLowerCase())]);
   const unique = new Map(repos.map(repo => [repo.name.toLowerCase(), repo]));
-  const ranked = [...unique.values()].filter(r => !excluded.has(r.name.toLowerCase()))
-    .sort((a, b) => score(b) - score(a) || b.pushed.localeCompare(a.pushed) || a.name.localeCompare(b.name));
-  const featured = ranked.filter(r => !r.topics.includes("portfolio-experiment") ||
-    r.topics.includes("portfolio-featured")).slice(0, Math.max(0, 3 - reserved.length));
-  const experiments = ranked.filter(r => !featured.includes(r)).slice(0, 6);
+  const ranked = [...unique.values()].filter(r => !excluded.has(r.name.toLowerCase())).sort(compare);
+  const featured = ranked.filter(r => isFeatured(r) || !r.topics.includes("portfolio-experiment"))
+    .sort((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)) || compare(a, b))
+    .slice(0, Math.max(0, 3 - reserved.length));
+
+  const remaining = ranked.filter(r => !featured.includes(r));
+  const reviewed = remaining.filter(r => rating(r) !== undefined);
+  const experiments = (reviewed.length ? reviewed : remaining).slice(0, 6);
+  // Surface one new release ahead of its review, without filling the list with older demos.
+  const newest = remaining.find(r => rating(r) === undefined);
+  const last = experiments.at(-1);
+  if (reviewed.length && newest && last && newest.pushed > last.pushed) {
+    if (experiments.length === 6) experiments.pop();
+    experiments.push(newest);
+  }
   return { featured, experiments };
 }
 

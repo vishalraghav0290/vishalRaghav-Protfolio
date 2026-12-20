@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
-import { caseStudies, projectURL, publicProject, type Project } from "./projects";
-import { fetchArticles, fetchPublicRepos, selectRepositories } from "./selection";
+import { selectWork } from "./projects";
+import { fetchArticles, fetchPublicRepos } from "./selection";
 import snapshot from "./public-snapshot.json";
 
 // Independent cache entries keep a failure on one host from affecting the other.
@@ -30,14 +30,12 @@ async function hashnode() {
   }
 }
 
+export async function selectedWork() {
+  const { repos, count } = await github();
+  return { count, ...selectWork(repos) };
+}
+
 export async function portfolio() {
-  const [{ repos, count }, articles] = await Promise.all([github(), hashnode()]);
-  const { featured, experiments } = selectRepositories(repos, caseStudies.map(p => p.name));
-  const projects: Project[] = [
-    ...caseStudies.map(({ slug, name, summary, stack, points }) => ({
-      name, summary, stack, points, url: projectURL(slug),
-    })),
-    ...featured.map(publicProject),
-  ];
-  return { count, projects, experiments, articles };
+  const [work, articles] = await Promise.all([selectedWork(), hashnode()]);
+  return { ...work, articles };
 }
