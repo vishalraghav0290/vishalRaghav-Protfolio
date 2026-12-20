@@ -14,6 +14,7 @@ const inter = Inter({
 });
 
 const winkyRough = Winky_Rough({
+  adjustFontFallback: false,
   variable: "--font-winky-rough",
   subsets: ["latin"],
   weight: ["400"],
@@ -45,7 +46,7 @@ const passeroOne = Passero_One({
 
 const baseUrl = 'https://vishalraghav.dev';
 
-const overview = "Explore Vishal Raghav’s software projects, including MacDrop for local file transfer, CrossFlow for Mac and Android input sharing, and engineering notes on Hashnode.";
+const overview = "Explore Vishal Raghav’s projects including AeroTrack, MacDrop, CrossFlow, Habitweft and NexBoard. Try the demos, read the code or download his résumé.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),

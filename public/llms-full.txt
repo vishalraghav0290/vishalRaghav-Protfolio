@@ -5,7 +5,7 @@ Vishal Raghav is a Software Development Engineer (SDE), Systems Architect, and A
 
 ## Contact & Online Presence
 - Website: https://vishalraghav.dev
-- Email: vishalraghav0290@gmail.com
+- Email: vishalraghav0289@gmail.com
 - Phone: +91 9536319210
 - LinkedIn: https://www.linkedin.com/in/vishal-raghav-dev/
 - GitHub: https://github.com/vishalraghav0290
@@ -50,7 +50,7 @@ Vishal Raghav is a Software Development Engineer (SDE), Systems Architect, and A
 
 ## Academic History
 ### Master of Computer Applications (MCA) — Manipal University Jaipur
-- Timeline: 2023 — Present
+- Timeline: Jul 2025 – Jun 2027 (expected)
 - Focus: Advanced Algorithms, Cloud Architecture, Distributed Datastores
 - Location: Jaipur, Rajasthan, India
 
@@ -69,8 +69,12 @@ Vishal Raghav is a Software Development Engineer (SDE), Systems Architect, and A
 - Robots: https://vishalraghav.dev/robots.txt
 - LLM Summary: https://vishalraghav.dev/llms.txt
 
-## Mac and Android projects by Vishal Raghav
+## Selected projects by Vishal Raghav
 
+- [AeroTrack](https://areotrack.vishalraghav.dev/) plots live ADS-B aircraft positions and altitude trails with MapLibre GL and deck.gl.
+- [Habitweft](https://habitweft.vishalraghav.dev/) tracks flexible weekly goals, notes and reminders in the browser and exports PDF and JSON reports.
+- [NexBoard](https://nexboard.vishalraghav.dev/) is a browser whiteboard with editable diagrams, curved arrows and PNG export.
+- [Vishal Raghav’s résumé](https://vishalraghav.dev/resume) is available as a [one-page PDF](https://vishalraghav.dev/Vishal-Raghav-Resume.pdf).
 - [MacDrop](https://vishalraghav.dev/projects/macdrop) transfers files up to 10 GiB over local Wi-Fi with recipient approval and integrity verification. It uses a separate protocol from Apple AirDrop.
 - [CrossFlow](https://vishalraghav.dev/projects/crossflow) shares a Mac keyboard and mouse with an Android phone over authorized USB while the phone displays its own apps.
 - [Selected GitHub projects](https://vishalraghav.dev/#projects) and [recent technical writing](https://vishalraghav.dev/#notes) are refreshed from public sources.

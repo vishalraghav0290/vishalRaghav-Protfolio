@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: "Resume & Curriculum Vitae",
   description:
-    "Curriculum Vitae and professional engineering resume of Vishal Raghav: Software Development Engineer specializing in Next.js, React, distributed systems, and AI engineering.",
+    "Read or download Vishal Raghav’s one-page résumé with work history, technical skills, education and three live projects including AeroTrack, Habitweft and NexBoard.",
   alternates: {
     canonical: "/resume",
   },

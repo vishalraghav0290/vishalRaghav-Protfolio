@@ -2,24 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+
+function subscribeToFragment(update: () => void) {
+  window.addEventListener("hashchange", update);
+  window.addEventListener("popstate", update);
+  return () => {
+    window.removeEventListener("hashchange", update);
+    window.removeEventListener("popstate", update);
+  };
+}
 
 export function HeaderNav() {
   const pathname = usePathname();
-  const [hash, setHash] = useState("");
-
-  useEffect(() => {
-    // Set initial hash when running on client
-    setHash(window.location.hash);
-
-    const handleHashChange = () => {
-      setHash(window.location.hash);
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
-  }, [pathname]); // re-run if pathname changes (e.g. going to a new page)
+  const hash = useSyncExternalStore(subscribeToFragment, () => window.location.hash, () => "");
 
   const navLinks = [
     { name: "Overview", href: "/" },
@@ -32,23 +29,16 @@ export function HeaderNav() {
   return (
     <nav className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-slate-600 dark:text-gray-700">
       {navLinks.map((link) => {
-        // Construct the full path of the current view
-        const currentPath = pathname + hash;
-        // It is active if the href matches exactly, OR if we are on href="/" and currentPath is just "/"
-        const isActive = link.href === currentPath || (link.href === "/" && pathname === "/" && hash === "");
+        // Native in-page anchors also notify the nav when visitors use Back.
+        const Item = pathname === "/" && link.href.startsWith("/#") ? "a" : Link;
+        const isActive = link.href === pathname + hash ||
+          (link.href === "/#projects" && pathname === "/" && hash === "#experiments");
 
         return (
-          <Link
+          <Item
             key={link.name}
             href={link.href}
-            onClick={() => {
-              // Ensure state updates immediately on click so the UI feels snappy
-              if (link.href.includes('#')) {
-                setHash('#' + link.href.split('#')[1]);
-              } else {
-                setHash('');
-              }
-            }}
+            aria-current={isActive ? "location" : undefined}
             className={`transition-colors flex items-center gap-1.5 ${
               isActive
                 ? "text-slate-950 dark:text-gray-950 font-semibold"
@@ -57,7 +47,7 @@ export function HeaderNav() {
           >
             <span>{link.name}</span>
             {isActive && <span className="w-1 h-1 rounded-full bg-[#e11d48]"></span>}
-          </Link>
+          </Item>
         );
       })}
       

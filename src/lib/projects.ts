@@ -1,4 +1,5 @@
-import { owner, site, type Repository } from "./selection";
+import { owner, rating, selectRepositories, site, type Repository } from "./selection.ts";
+import { complexity, reviewOf, type Rating } from "./reviews.ts";
 
 export type Project = {
   name: string;
@@ -6,6 +7,7 @@ export type Project = {
   stack: string[];
   points: [string, string][];
   url: string;
+  score?: number;
   demo?: string;
   code?: string;
 };
@@ -14,6 +16,7 @@ export type Project = {
 export const caseStudies = [
   {
     slug: "macdrop",
+    rating: [3, 3, 3],
     name: "MacDrop",
     summary: "Encrypted Wi-Fi file transfer between Mac and Android",
     stack: ["SwiftUI", "Kotlin", "Bonjour", "TLS", "SHA-256"],
@@ -30,6 +33,7 @@ export const caseStudies = [
   },
   {
     slug: "crossflow",
+    rating: [4, 3, 2],
     name: "CrossFlow",
     summary: "Share a Mac keyboard and mouse with an Android phone",
     stack: ["SwiftUI", "Kotlin", "Core Graphics", "scrcpy", "UHID"],
@@ -44,7 +48,7 @@ export const caseStudies = [
       ["Current limits", "The control window may need a focus click. Relative mouse movements cannot reliably identify the phone’s screen edge, so return uses the Mac shortcut. Physical testing on a MacBook M4 and Galaxy A35 is pending."],
     ],
   },
-] satisfies (Omit<Project, "url"> & { slug: string; details: [string, string][] })[];
+] satisfies (Omit<Project, "url"> & { slug: string; rating: Rating; details: [string, string][] })[];
 
 export function projectURL(slug: string) {
   return site + "/projects/" + slug;
@@ -57,9 +61,15 @@ export function repoURL(name: string) {
 export function publicProject(repo: Repository): Project {
   const topics = repo.topics.filter(t => !t.startsWith("portfolio-") && t !== repo.language.toLowerCase());
   const code = repoURL(repo.name);
+  const review = reviewOf(repo.name);
+  if (review) {
+    const { name, summary, stack, points } = review;
+    return { name, summary, stack, points, code, url: code, demo: review.demo ?? repo.demo, score: rating(repo) };
+  }
   const parts = repo.description.split(/ (?=[A-Z][^.:]{1,32}: )/);
   return {
     name: repo.name,
+    score: rating(repo),
     summary: repo.language ? repo.language + " project on GitHub" : "Open source project",
     stack: [repo.language, ...topics].filter(Boolean).slice(0, 5),
     points: parts.slice(0, 3).map(part => {
@@ -70,4 +80,27 @@ export function publicProject(repo: Repository): Project {
     demo: repo.demo,
     url: code,
   };
+}
+
+export function selectWork(repos: Repository[]) {
+  const { featured, experiments } = selectRepositories(repos, caseStudies.map(p => p.name));
+  const projects: Project[] = [
+    ...caseStudies.map(({ slug, name, summary, stack, points, rating }) => ({
+      name, summary, stack, points, url: projectURL(slug), score: complexity(rating),
+    })),
+    ...featured.map(publicProject),
+  ];
+  projects.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  const pins = experiments.map(repo => ({
+    ...publicProject(repo),
+    stars: repo.stars,
+    language: repo.language,
+    description: reviewOf(repo.name)?.summary ?? repo.description,
+  }));
+  const recent = [...featured, ...experiments]
+    .filter(repo => reviewOf(repo.name))
+    .sort((a, b) => b.pushed.localeCompare(a.pushed))
+    .slice(0, 2)
+    .map(publicProject);
+  return { projects, experiments: pins, recent };
 }

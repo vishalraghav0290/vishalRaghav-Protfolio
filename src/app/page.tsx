@@ -1,8 +1,8 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import ArchitectureNotes from '@/components/ArchitectureNotes';
 
 import { portfolio } from "@/lib/portfolio";
-import { repoURL } from "@/lib/projects";
 import { publication, site } from "@/lib/selection";
 import StructuredData from "@/components/StructuredData";
 import ProjectCard from "@/components/ProjectCard";
@@ -10,7 +10,7 @@ import ProjectCard from "@/components/ProjectCard";
 export const instant = false;
 
 export default async function Home() {
-  const { count, projects, articles, experiments } = await portfolio();
+  const { count, projects, articles, experiments, recent } = await portfolio();
   const notes = articles.map(({ title, link, publishedAt }) => ({
     title, link, published: true,
     date: new Date(publishedAt).toLocaleDateString("en-US", {
@@ -20,7 +20,7 @@ export default async function Home() {
 
   const work = [
     ...projects.map(({ name, url }) => ({ name, url })),
-    ...experiments.map(({ name }) => ({ name, url: repoURL(name) })),
+    ...experiments.map(({ name, url }) => ({ name, url })),
   ];
   const person = { "@id": site + "/#person" };
 
@@ -56,32 +56,41 @@ export default async function Home() {
             </h1>
             {/* Punchy Tagline */}
             <p className="text-lg sm:text-[21px] text-[#e11d48] dark:text-slate-200 font-passero text-[25px] leading-[1.1] tracking-tight mb-5">
-              Building distributed systems and real-time graphics engines with zero compromise on latency.
+              I build tools for the web, macOS and Android.
             </p>
             {/* Accent Tokens */}
             <div className="flex flex-wrap items-center gap-2 mb-8">
-              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">Distributed systems</span>
+              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">Cross-platform apps</span>
               <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">Engineering</span>
+              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">Web graphics</span>
               <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">Eventual consistency</span>
+              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">TypeScript</span>
               <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">Problem Solving</span>
+              <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm font-mono text-[11px] text-slate-700 dark:text-slate-300">React</span>
             </div>
             {/* Deep Body Bio */}
             <div className="space-y-4 text-slate-600 dark:text-slate-400 font-inter text-[15px] leading-relaxed">
               <p>
-                I am a <strong className="text-slate-900 dark:text-white font-semibold">Software Development Engineer (SDE)</strong>, Systems Architect, and Performance Engineer focused on distributed consensus, low-latency streaming pipelines, and GPU compute infrastructure.
+                I’m a <strong className="text-slate-900 dark:text-white font-semibold">Software Development Engineer</strong> based in Jaipur. My projects range from tracking aircraft on a live map to sharing files and input devices between a Mac and an Android phone.
               </p>
-              <p>
-                My engineering core centers on efficiency, fault tolerance, and deterministic data pipelining from edge requests down to distributed compute nodes. From low-level compute shader memory layouts for <span className="font-mono text-[13px] text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">WebGPU / WGSL</span> to streaming Next.js React Server Components (<span className="font-mono text-[13px] text-slate-800 dark:text-slate-200">RSC</span>) and lock-free <span className="font-mono text-[13px] text-slate-800 dark:text-slate-200">CRDT synchronization</span>, I engineer systems built to thrive under peak concurrency.
-              </p>
+              {recent.length > 0 && (
+                <div className="space-y-1">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">Recent work</p>
+                  {recent.map(project => (
+                    <p key={project.url}>
+                      <a className="font-medium text-slate-900 dark:text-white underline decoration-[#e11d48] underline-offset-4 hover:text-[#e11d48]" href={project.demo ?? project.url} target="_blank" rel="noopener noreferrer">{project.name}</a>
+                      {" — "}{project.summary}
+                    </p>
+                  ))}
+                </div>
+              )}
               <p>
                 Previously engineered scalable web services and distributed architectures for high-throughput platforms including <strong className="text-slate-800 dark:text-slate-200 font-semibold">MrManager</strong> and <strong className="text-slate-800 dark:text-slate-200 font-semibold">DigiVikreta</strong>. Drove page load reductions by <span className="font-mono text-[#e11d48] font-bold">+40%</span> via memoized AST parsing, intelligent code splitting, and zero-bundle static shells.
               </p>
             </div>
             {/* Social Pill Matrix */}
             <div className="flex flex-wrap items-center gap-2.5 pt-8">
+              <Link className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-slate-800 dark:text-slate-200 font-mono text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow" href="/resume">Résumé ↗︎</Link>
               <a className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-slate-800 dark:text-slate-200 font-mono text-xs transition-all hover:bg-slate-50 dark:hover:bg-slate-700 hover:shadow" href="https://github.com/vishalraghav0290" rel="noopener noreferrer" target="_blank">
                 <span>GitHub</span>
                 <span className="text-slate-500 dark:text-slate-400 font-normal">({count} repos)</span>
@@ -106,8 +115,12 @@ export default async function Home() {
           </div>
           {/* Studio Portrait Avatar Card */}
           <div className="flex-shrink-0 w-full sm:w-auto flex flex-col items-center lg:items-end">
-            <div className="w-80 h-80 sm:w-96 sm:h-96 rounded-2xl overflow-hidden shadow-sm">
-              <img
+            <div className="w-full max-w-80 aspect-square sm:w-96 sm:max-w-none rounded-2xl overflow-hidden shadow-sm">
+              <Image
+                width={384}
+                height={384}
+                sizes="(min-width: 640px) 384px, 320px"
+                preload
                 alt="Vishal Raghav"
                 className="w-full h-full object-cover"
                 src="/img.jpeg"
@@ -131,28 +144,28 @@ export default async function Home() {
           <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.08)] rounded-xl transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase font-semibold">DISTRIBUTED</span>
-                <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">03</span>
+                <span className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase font-semibold">Selected work</span>
+                <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">{String(projects.length).padStart(2, "0")}</span>
               </div>
-              <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Systems Architecture</h3>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Zero-bundle static shells, CRDT sync, and streaming RSC pipelines.</p>
+              <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Featured Projects</h3>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">{projects.map(p => p.name).join(" · ")}</p>
             </div>
-            <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="#architecture">
-              View specs <span className="transition-transform group-hover:translate-x-1">→</span>
+            <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="#projects">
+              View projects <span className="transition-transform group-hover:translate-x-1">→</span>
             </a>
           </div>
           {/* Card 2 */}
           <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.08)] rounded-xl transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase font-semibold">Gen AI &amp; AI Erineering</span>
-                <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">06</span>
+                <span className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase font-semibold">Experiments</span>
+                <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">{String(experiments.length).padStart(2, "0")}</span>
               </div>
-              <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">GenAI &amp; Python</h3>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Implementations of RAG , LLM&apos;s and Genrative Architecture.</p>
+              <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Pinned Experiments</h3>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">{experiments.slice(0, 3).map(p => p.name).join(" · ")}</p>
             </div>
-            <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="https://github.com/vishalraghav0290" target="_blank" rel="noopener noreferrer">
-              View work <span className="transition-transform group-hover:translate-x-1">→</span>
+            <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="#experiments">
+              View experiments <span className="transition-transform group-hover:translate-x-1">→</span>
             </a>
           </div>
           {/* Card 3 */}
@@ -162,10 +175,10 @@ export default async function Home() {
                 <span className="font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase font-semibold">OPEN SOURCE</span>
                 <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">{count}</span>
               </div>
-              <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Projects</h3>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Production repos, spatial architecture tools, and 3D web applications.</p>
+              <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Public Repositories</h3>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Browse the source code, release notes and setup guides on GitHub.</p>
             </div>
-            <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="https://github.com/vishalraghav0290" target="_blank" rel="noopener noreferrer">
+            <a className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="https://github.com/vishalraghav0290?tab=repositories" target="_blank" rel="noopener noreferrer">
               View repositories <span className="transition-transform group-hover:translate-x-1">→</span>
             </a>
           </div>
@@ -233,24 +246,24 @@ export default async function Home() {
                 <span className="font-mono text-xs text-[#e11d48] font-bold bg-rose-50 dark:bg-rose-950/30 px-1.5 py-0.5 rounded border border-rose-100 dark:border-rose-900">01</span>
               </div>
               <h3 className="text-[17px] font-bold text-slate-900 dark:text-white mb-2 group-hover:text-[#e11d48] transition-colors">Resume</h3>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">A quick summary of my experience and achievements.</p>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">Read my experience, skills and selected projects or download the one-page PDF.</p>
             </div>
             <Link className="mt-6 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#e11d48] inline-flex items-center gap-1 transition-colors" href="/resume">
-              View Resume <span className="transition-transform group-hover:translate-x-1">→</span>
+              View résumé <span className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
           </div>
         </div>
       </section>
 
       {/* FEATURED SYSTEMS & REPOSITORIES */}
-      <section className="py-20 border-b border-slate-200/90 dark:border-slate-800" id="projects">
+      <section className="scroll-mt-12 py-20 border-b border-slate-200/90 dark:border-slate-800" id="projects">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-10 gap-2">
           <div>
             <div className="font-mono text-xs tracking-wider text-[#e11d48] uppercase font-bold mb-1">Selected Systems</div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white tracking-tight">Featured Production Work</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white tracking-tight">Featured Projects</h2>
           </div>
           <a className="font-mono text-xs text-[#e11d48] hover:underline inline-flex items-center gap-1 font-semibold" href="https://github.com/vishalraghav0290?tab=repositories" rel="noopener noreferrer" target="_blank">
-            View all {count} on GitHub ↗
+            View all {count} on GitHub ↗︎
           </a>
         </div>
         <div className="space-y-6">
@@ -271,24 +284,27 @@ export default async function Home() {
             <ArchitectureNotes notes={notes} />
           </div>
           {/* Right: Pinned Repositories / Experiments */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
+          <div className="min-w-0 scroll-mt-24" id="experiments">
+            <div className="flex items-center flex-wrap justify-between gap-2 mb-2">
               <h3 className="text-xl font-bold text-slate-950 dark:text-white tracking-tight">Pinned Experiments</h3>
-              <a className="font-mono text-xs text-[#e11d48] hover:underline font-semibold" href="https://github.com/vishalraghav0290" rel="noopener noreferrer" target="_blank">All repositories ↗</a>
+              <a className="font-mono text-xs text-[#e11d48] hover:underline font-semibold" href="https://github.com/vishalraghav0290?tab=repositories" rel="noopener noreferrer" target="_blank">All repositories ↗︎</a>
             </div>
-            <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-6">Live repos built and maintained in the open ecosystem.</p>
-            <div className="space-y-3 font-mono text-xs">
-              {experiments.map((repo, i) => (
-                <div key={repo.name} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm transition-all flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={i === 0 ? "text-amber-600 dark:text-amber-400 font-bold flex-shrink-0" : "text-slate-400 font-bold flex-shrink-0"}>★ {repo.stars > 9 ? repo.stars : `0${repo.stars}`}</span>
-                    <a className="text-slate-900 dark:text-slate-100 font-semibold hover:text-[#e11d48] dark:hover:text-[#e11d48] hover:underline flex-shrink-0 whitespace-nowrap" href={repoURL(repo.name)} rel="noopener noreferrer" target="_blank">{repo.name}</a>
-                    {repo.description && <span className="text-slate-500 dark:text-slate-400 hidden sm:inline text-[11px] truncate">{"// "}{repo.description}</span>}
+            <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-6">Selected by technical complexity, with newer work first in each group.</p>
+            <ul className="space-y-3 font-mono text-xs">
+              {experiments.map(repo => (
+                <li key={repo.url} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm transition-all">
+                  <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1.5">
+                    <a className="font-semibold text-slate-900 dark:text-slate-100 hover:underline hover:text-[#e11d48] [overflow-wrap:anywhere]" href={repo.url} aria-label={repo.name + " on GitHub"} rel="noopener noreferrer" target="_blank">{repo.name}</a>
+                    <span className="text-slate-500 dark:text-slate-400" aria-label={repo.stars + " GitHub stars"}>★ {repo.stars}</span>
+                    <div className="flex items-center gap-2.5 ml-auto">
+                      {repo.demo && <a aria-label={"Open " + repo.name + " demo"} className="font-semibold text-rose-700 dark:text-rose-400 hover:underline" href={repo.demo} rel="noopener noreferrer" target="_blank">Demo ↗︎</a>}
+                      {repo.language && <span className="text-slate-600 dark:text-slate-300 text-[10px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded">{repo.language}</span>}
+                    </div>
                   </div>
-                  {repo.language && <span className="text-slate-600 dark:text-slate-400 text-[10px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded flex-shrink-0">{repo.language}</span>}
-                </div>
+                  {repo.description && <p className="mt-1.5 font-sans text-[13px] leading-5 text-slate-600 dark:text-slate-400 [overflow-wrap:anywhere]">{repo.description}</p>}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </section>

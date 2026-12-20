@@ -76,7 +76,7 @@ export default function EducationPage() {
                   <span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900 font-bold tracking-wide">POSTGRADUATE</span>
                   <span className="inline-flex items-center gap-1.5 text-[#e11d48] font-semibold"><span className="w-1.5 h-1.5 rounded-full bg-[#e11d48] animate-pulse"></span> [Pursuing / In Progress]</span>
                 </div>
-                <div className="text-slate-500 dark:text-slate-400 font-medium">2023 — Present</div>
+                <div className="text-slate-500 dark:text-slate-400 font-medium">Jul 2025 – Jun 2027 (Expected)</div>
               </div>
               <div className="space-y-2">
                 <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-white hover:text-[#e11d48] transition-colors">Manipal University Jaipur</h2>
@@ -89,7 +89,7 @@ export default function EducationPage() {
                 </div>
                 <div className="pt-1">
                   <p className="font-mono text-xs text-slate-500 dark:text-slate-400"><span className="text-slate-400 dark:text-slate-500 uppercase">ACHIEVEMENTS:</span> “Making Connections , Got 1st Job ”</p>
-                  <p className="font-mono text-xs text-slate-500 dark:text-slate-400"><span className="text-slate-400 dark:text-slate-500 uppercase">OUTCOME:</span> "waiting for pass Certificate"</p>
+                  <p className="font-mono text-xs text-slate-500 dark:text-slate-400"><span className="text-slate-400 dark:text-slate-500 uppercase">OUTCOME:</span> Expected to graduate in June 2027.</p>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1 font-mono text-xs">
                   <span className="px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Advanced Algorithms</span>
