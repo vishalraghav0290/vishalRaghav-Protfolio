@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 
 const PAID_COURSES = [
   {
@@ -219,7 +218,7 @@ export default function LearningPage() {
         {/* Dynamic Content Rendering */}
         {filteredCourses.length === 0 && filteredSeries.length === 0 && filteredSpecs.length === 0 && filteredLogs2026.length === 0 && filteredLogs2025.length === 0 && (
           <div className="py-20 text-center font-mono text-slate-500">
-            No entries found matching "{searchQuery}"
+            No entries found matching “{searchQuery}”
           </div>
         )}
 

@@ -163,7 +163,7 @@ export default function PlatformWorkPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="text-2xl font-bold text-slate-900 dark:text-white">MrManager</h3>
                   <span className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">ENTERPRISE MANAGEMENT PLATFORM</span>
-                  <span className="font-mono text-xs text-[#e11d48] font-semibold uppercase tracking-wider">// PRODUCTION DEPLOYED</span>
+                  <span className="font-mono text-xs text-[#e11d48] font-semibold uppercase tracking-wider">{"// PRODUCTION DEPLOYED"}</span>
                 </div>
                 <p className="text-[15px] text-slate-600 dark:text-slate-400">
                   High-concurrency resource governance suite, organizational workforce dispatch, and complex analytical workflows.
@@ -249,7 +249,7 @@ export default function PlatformWorkPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="text-2xl font-bold text-slate-900 dark:text-white">DigiVikreta</h3>
                   <span className="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">COMMERCE &amp; CLIENT SUITE</span>
-                  <span className="font-mono text-xs text-[#e11d48] font-semibold uppercase tracking-wider">// PRODUCTION DEPLOYED</span>
+                  <span className="font-mono text-xs text-[#e11d48] font-semibold uppercase tracking-wider">{"// PRODUCTION DEPLOYED"}</span>
                 </div>
                 <p className="text-[15px] text-slate-600 dark:text-slate-400">
                   High-concurrency merchant catalog interface, dynamic pricing sync, and cross-browser distributor console.

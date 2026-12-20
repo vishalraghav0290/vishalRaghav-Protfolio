@@ -14,6 +14,7 @@ const inter = Inter({
 });
 
 const winkyRough = Winky_Rough({
+  adjustFontFallback: false,
   variable: "--font-winky-rough",
   subsets: ["latin"],
   weight: ["400"],

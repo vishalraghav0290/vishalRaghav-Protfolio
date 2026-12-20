@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import ArchitectureNotes from '@/components/ArchitectureNotes';
 
 import { portfolio } from "@/lib/portfolio";
@@ -115,7 +116,11 @@ export default async function Home() {
           {/* Studio Portrait Avatar Card */}
           <div className="flex-shrink-0 w-full sm:w-auto flex flex-col items-center lg:items-end">
             <div className="w-full max-w-80 aspect-square sm:w-96 sm:max-w-none rounded-2xl overflow-hidden shadow-sm">
-              <img
+              <Image
+                width={384}
+                height={384}
+                sizes="(min-width: 640px) 384px, 320px"
+                preload
                 alt="Vishal Raghav"
                 className="w-full h-full object-cover"
                 src="/img.jpeg"
